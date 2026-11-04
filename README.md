@@ -56,6 +56,7 @@ python scripts/probe_device.py
 一个思路：**先把设备接进 Home Assistant，再在 HA 里做各种控制/管控逻辑。**
 本仓库负责「盒子怎么接进来 + 遥控 + 中文输入」，下面这些负责接进来之后的事：
 
+- [ha-qqmusic-checkin](https://github.com/cbywyz/ha-qqmusic-checkin) —— QQ音乐超级会员福利站每日签到：纯标准库脚本 + HA 一键部署 + 总览子视图 + 凭证状态卡
 - [**ha-tv-kids-lock**](https://github.com/cbywyz/ha-tv-kids-lock) —— 电视家长管控：音量上限锁 / 信号源锁 / 儿童定时锁 / 每日配额。
   **和本仓库共用同一套 HA 底座**：这里把盒子接进来，那边负责接进来之后怎么管孩子看多久。
 - [**hisense-vidaa-tv-optimize**](https://github.com/cbywyz/hisense-vidaa-tv-optimize) —— 海信 VIDAA 电视优化实录（换桌面 / 去广告 / 提速 / 信号源）。ADB `pm disable-user` 的思路与本仓库同源。
