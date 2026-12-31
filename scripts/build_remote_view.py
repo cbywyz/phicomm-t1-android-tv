@@ -7,7 +7,8 @@
 
 环境变量：
     HA_URL / HA_TOKEN
-    TV_ENTITY        默认自动挑 media_player.android_tv_*
+    TV_ENTITY        默认自动挑 media_player.android_tv_*；
+                     家里有多台 androidtv 设备时必须显式指定，脚本不会替你猜
     DASHBOARD_PATH   仪表盘 url_path，默认 tv-remote
     VIEW_PATH        视图路径，默认 t1
 
@@ -203,6 +204,12 @@ def main():
                  if s['entity_id'].startswith('media_player.android_tv_')]
         if not cands:
             raise SystemExit('没找到 androidtv 实体，请设置 TV_ENTITY')
+        if len(cands) > 1:
+            # 家里有多台 androidtv 设备时不要瞎猜，猜错了整张面板都是给别的电视做的
+            raise SystemExit(
+                '检测到多个 androidtv 实体，请用 TV_ENTITY 指定要遥控的那台：\n  '
+                + '\n  '.join(cands)
+            )
         TV_ENTITY = cands[0]
         print('[i] 使用实体:', TV_ENTITY)
 

@@ -184,3 +184,34 @@ input keyevent 67 67 67 67 67 67 67 67 67 67
 ## 15. 本机 `adb connect` 恒 offline，且不弹授权窗
 
 见 [docs/01](01-device.md#为什么本机-adb-connect-一直-offline)。结论：别在本机折腾，走 HA。
+
+---
+
+## 16. 换 IP 后「遥控失灵」：实体 ID 跟着变，还可能错指到另一台电视
+
+**现场**：盒子 DHCP 换了地址（`192.168.3.137` → `192.168.3.135`）以后：
+
+- 原来的 `media_player.android_tv_192_168_3_137` 直接 404，新实体还没建出来，面板上所有按钮按下去毫无反应；
+- 改完 host、新实体 `media_player.android_tv_192_168_3_135` 恢复后，按钮还是不好使——因为面板里 **55 处控件**
+  指的还是 `media_player.android_tv_192_168_8_103`，那是家里的**另一台** Android TV，不是这个盒子。
+
+**原因**：
+- androidtv 集成的 config entry 把 host 写死，实体 ID 又是按 host 生成的（`android_tv_<ip 点换成下划线>`）；
+  换 IP = 旧实体消失 + 新实体换名，`customize` 中文名、自动化、Lovelace 引用全部跟着失效。
+- 面板/脚本如果是按「第一台 `media_player.android_tv_*`」自动挑实体的，挑到的未必是你要控的那台。
+  `adb_helper.py` 早有多实体保护，`build_remote_view.py` 以前没做（已补：检测到多台直接拒绝，逼你设 `TV_ENTITY`）。
+
+**检查顺序**（别跳）：
+
+1. `GET /api/states/media_player.android_tv_<IP>` 是 404 → 先看 config entry 的 host，改新 IP 后重载/重启 HA。
+2. 确认新实体 `_<新IP>` 已上线，再调一次按钮同款服务看回显：
+   `androidtv.adb_command` + `dumpsys window | grep mCurrentFocus`。
+3. 全库搜旧实体名，一处不落：Lovelace 各视图（总览 / 遥控器总面板 / T1 面板）、`customize`、
+   离线自愈和发文字自动化、logbook 中文翻译字典：
+   ```bash
+   grep -rn "android_tv_192_168_3_137" /config --exclude="*.db*" --exclude="*.log*"
+   ```
+4. 最后核对**每个控件**的 `target.entity_id` 到底指谁（用 WebSocket `lovelace/config` 拉服务端配置看）。
+   别顺手把另一台电视（`..._8_103`）在自家视图里的合法引用也改掉。
+
+**预防**：路由器上给盒子做 DHCP 静态绑定；引用别散落各处，面板尽量从实体变量/模板生成。
